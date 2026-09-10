@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>songtype</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#12141a; --panel:#1b1e27; --panel2:#242835; --field:#14171e;
+  --ink:#e9ecf4; --muted:#98a1b5;
+  --line:#2c313d; --brand:#5b7bff; --brand-soft:#242c48;
+  --ok:#4ade80; --bad:#ff6b6b; --bad-soft:#3b2126; --warn:#fbbf24;
+  --keybg:#242835; --keyline:#39404f;
+  --f1:#6d3f48; --f2:#6f5336; --f3:#6a6135; --f4:#3f6043;
+  --f5:#39566f; --f6:#4d4571; --f7:#6b3f5f; --f8:#2f605d; --f9:#333949;
+  --radius:14px;
+  /* 로컬에 설치된 KoPub 돋움체 Medium 우선 사용 (없으면 자동으로 다음 글꼴) */
+  --kopub:"KoPub돋움체 Medium","KoPubDotum_Pro Medium","KoPubDotumMedium",
+          "KoPubWorld돋움체 Medium","KoPubWorldDotum_Pro Medium","KoPub Dotum Medium";
+  --ui:var(--kopub),"Pretendard","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  /* 타자 치는 문장에 쓰는 글꼴. 설치 버전마다 이름이 달라 후보를 늘어놓는다. */
+  /* 타자 치는 문장에 쓰는 글꼴 */
+  --typeface:"맑은 고딕","Malgun Gothic","Segoe UI",var(--kopub),sans-serif;
+  --mono:var(--kopub),"Consolas","D2Coding",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:var(--ui);
+  font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 20px 60px}
+
+/* ---------- 헤더 ---------- */
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0 18px}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.4px}
+.logo .mark{
+  width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;
+  display:grid;place-items:center;font-size:17px;box-shadow:0 4px 12px rgba(74,108,247,.35)
+}
+.spacer{flex:1}
+.lang-switch{display:flex;background:var(--panel2);border-radius:10px;padding:3px}
+.lang-switch button{padding:6px 16px;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.lang-switch button.on{background:var(--panel);color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.ghost-btn{
+  padding:7px 14px;border-radius:9px;border:1px solid var(--line);
+  background:var(--panel);font-size:14px;font-weight:600;color:var(--muted)
+}
+.ghost-btn:hover{border-color:var(--brand);color:var(--brand)}
+
+/* ---------- 카드 ---------- */
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{
+  padding:10px 18px;border-radius:11px;background:var(--panel);border:1px solid var(--line);
+  font-weight:700;font-size:15px;color:var(--muted)
+}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(74,108,247,.28)}
+
+.lesson-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.lesson{
+  text-align:left;padding:18px;border-radius:var(--radius);background:var(--panel);
+  border:1px solid var(--line);transition:.15s;cursor:pointer
+}
+.lesson:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.lesson .step{font-size:12px;font-weight:800;color:var(--brand);letter-spacing:.4px}
+.lesson h3{font-size:17px;font-weight:700;margin:4px 0 6px;letter-spacing:-.3px}
+.lesson p{font-size:13.5px;color:var(--muted);line-height:1.5}
+.lesson .best{margin-top:10px;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.lesson .best b{color:var(--ink)}
+.restore{margin-top:12px;font-size:13px;color:var(--muted)}
+.linkbtn{color:var(--brand);font-weight:700;text-decoration:underline;font-size:13px}
+
+/* ---------- 연습 화면 ---------- */
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.bar h2{font-size:19px;font-weight:800;letter-spacing:-.4px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:7px 14px;min-width:82px;text-align:center}
+.stat span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.stat b{font-size:19px;font-weight:800;letter-spacing:-.5px}
+.progress{height:7px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.progress i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .2s}
+
+.stage{padding:22px 24px}
+/* 지난 줄·현재 줄·다음 줄을 한 칸에, 같은 크기로. 음영으로만 구분한다 */
+.textblock{position:relative;margin:2px 0 18px}
+/* 글자 크기는 문장 길이에 맞춰 자바스크립트가 정한다 */
+.tline{
+  font-family:var(--typeface);font-weight:400;font-size:30px;letter-spacing:.3px;
+  white-space:pre-wrap;word-break:keep-all;overflow-wrap:break-word;line-height:1.95;
+  padding:4px 12px;border-radius:8px;min-height:1.5em
+}
+.tline.past{color:#4e5668}
+.tline.soon{color:#7b8598}
+.tline.target{background:#222839;box-shadow:inset 3px 0 0 var(--brand);padding-top:.5em}
+.target .c{border-radius:3px;padding:1px 0}
+.target .c.ok{color:var(--ok)}                    /* 맞게 친 글자 */
+.target .c.todo{color:#59627a}                    /* 아직 안 친 글자 - 흐리게 해서 경계를 만든다 */
+/* 틀린 자리: 원래 글자를 빨갛게 + 밑줄, 그 위에 내가 친 글자를 작게 띄운다.
+   띄운 글자는 자리를 차지하지 않으므로 문장 틀이 흔들리지 않는다. */
+.target .c.no{position:relative;color:var(--bad);box-shadow:inset 0 -2px 0 var(--bad)}
+.target .c.no::before{
+  content:attr(data-typed);
+  position:absolute;left:50%;bottom:100%;transform:translateX(-50%);
+  font-size:.5em;line-height:1;white-space:pre;pointer-events:none;
+  color:#ff9d9d;letter-spacing:0
+}
+.target .c.mid{color:var(--brand)}
+/* 어디까지 쳤는지 알려 주는 깜빡이는 막대.
+   글자 사이에 요소를 끼우면 inline-block 때문에 그 자리에서 줄이 갈라지므로,
+   글자에 붙는 가상 요소로 그려 흐름에 전혀 끼어들지 않게 한다. */
+.target .c.cur,.target .c.curend{position:relative}
+.target .c.cur::before,.target .c.curend::after{
+  /* top/bottom 을 같이 줘서 글자 높이에 저절로 맞게 늘어나도록 한다 */
+  content:"";position:absolute;top:.16em;bottom:.16em;width:0;
+  border-left:2px solid var(--brand);border-radius:1px;
+  animation:caretBlink 1.05s step-end infinite
+}
+.target .c.cur::before{left:-1px}
+.target .c.curend::after{right:-1px}
+@keyframes caretBlink{50%{opacity:0}}
+/* 공백에 white-space:pre 를 주면 그 자리가 줄바꿈 지점으로 인정되지 않아
+   브라우저가 단어 한가운데를 끊어 버린다. pre-wrap 이라야 띄어쓰기에서 넘어간다. */
+.target .c.sp{white-space:pre-wrap}
+/* 따로 입력칸을 두지 않는다. 친 글자는 위 문장에 바로 색으로 나타난다.
+   진짜 입력칸은 문장 위에 투명하게 겹쳐 두어야 한글 입력기가 제자리에서 조합한다. */
+.inputwrap{
+  position:absolute;left:0;top:0;width:100%;height:100%;
+  opacity:0;pointer-events:none;border:0;background:transparent;overflow:hidden
+}
+#typeInput{
+  display:block;width:100%;height:100%;margin:0;padding:0;border:0;outline:none;
+  background:transparent;color:transparent;-webkit-text-fill-color:transparent;
+  caret-color:transparent;resize:none;overflow:hidden;font-size:26px
+}
+.stage{cursor:text;position:relative}
+.stage.blurred .tline.target{opacity:.45}
+/* 다른 창으로 갔을 때 덮는 판. 글을 가려 눈으로 미리 읽지 못하게 한다. */
+.stage.paused .textblock{filter:blur(7px)}
+.veil{
+  position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+  background:rgba(12,14,20,.72);border-radius:var(--radius);cursor:pointer
+}
+.veilbox{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.veilbox .vicon{font-size:40px;line-height:1}
+.veilbox b{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.veilbox span{font-size:14px;color:var(--muted)}
+.hintline{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:24px;font-size:13.5px;color:var(--muted)}
+.kbd{
+  display:inline-block;padding:1px 7px;border-radius:6px;border:1px solid var(--keyline);
+  border-bottom-width:2px;background:var(--panel2);font-size:12.5px;font-weight:700
+}
+.done-badge{color:var(--ok);font-weight:700}
+.warn-badge{color:var(--warn);font-weight:700}
+
+/* ---------- 가상 키보드 ---------- */
+.kbwrap{margin-top:18px;padding:14px;overflow-x:auto}
+.kb{min-width:700px;display:flex;flex-direction:column;gap:6px}
+.kbrow{display:flex;gap:6px}
+.key{
+  flex:1 0 0;min-width:0;height:50px;border-radius:9px;border:1px solid var(--keyline);
+  border-bottom-width:3px;background:var(--keybg);position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:12px;color:#aab3c6;font-weight:600;transition:.08s
+}
+.key .ko{font-size:16px;color:var(--ink);font-weight:700;line-height:1.15}
+.key .en{font-size:10.5px;line-height:1.2;color:#c3cbdb}
+.key .fn{font-size:11px}
+.key.wide{flex-grow:2}
+.key.wider{flex-grow:2.6}
+.key.space{flex-grow:8}
+.key.f1{background:var(--f1)}.key.f2{background:var(--f2)}.key.f3{background:var(--f3)}
+.key.f4{background:var(--f4)}.key.f5{background:var(--f5)}.key.f6{background:var(--f6)}
+.key.f7{background:var(--f7)}.key.f8{background:var(--f8)}.key.f9{background:var(--f9)}
+.key.next{
+  background:var(--brand);border-color:#2c4ad6;color:#dbe3ff;
+  transform:translateY(1px);box-shadow:0 0 0 3px rgba(74,108,247,.25)
+}
+.key.next .ko,.key.next .en{color:#fff}
+.key.press{filter:brightness(.9);transform:translateY(2px);border-bottom-width:1px}
+.homekey::after{content:"";position:absolute;bottom:6px;width:14px;height:2px;border-radius:2px;background:rgba(255,255,255,.5)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+/* ---------- 결과 ---------- */
+.result{padding:26px 24px;text-align:center}
+/* 왼쪽에 큰 숫자, 오른쪽에 그래프 */
+.rtop{display:flex;gap:22px;align-items:stretch;text-align:left;margin-bottom:20px}
+.rhero{
+  flex:0 0 132px;display:flex;flex-direction:column;justify-content:center;gap:2px
+}
+.rhero span{font-size:14px;color:var(--muted);font-weight:600;line-height:1.2}
+.rhero b{font-size:52px;font-weight:900;letter-spacing:-2.5px;color:var(--brand);line-height:1.05;margin-bottom:8px}
+.rchart{flex:1 1 auto;min-width:0}
+.rchart svg{width:100%;height:auto;display:block}
+.rchart .grid{stroke:var(--line);stroke-width:1}
+.rchart .ax{fill:var(--muted);font-size:12px;font-family:var(--ui)}
+.rchart .ar{text-anchor:end}
+.rchart .am{text-anchor:middle}
+.rchart .dim{opacity:.6}
+.rchart .lineraw{fill:none;stroke:#5d6780;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.rchart .linecpm{fill:none;stroke:var(--brand);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.rchart .errx{stroke:var(--bad);stroke-width:2;stroke-linecap:round}
+.rlegend{
+  display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;
+  margin-top:8px;font-size:12.5px;color:var(--muted)
+}
+.rlegend i{display:inline-block;vertical-align:middle;margin-right:5px}
+.rlegend .lc{width:16px;height:3px;border-radius:2px;background:var(--brand)}
+.rlegend .lr{width:16px;height:2px;border-radius:2px;background:#5d6780}
+.rlegend .le{color:var(--bad);font-style:normal;font-weight:700}
+.rlegend .dim{opacity:.7}
+.nochart{
+  display:flex;align-items:center;justify-content:center;height:100%;
+  color:var(--muted);font-size:13.5px
+}
+.rsubs{
+  display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;
+  border-top:1px solid var(--line);padding-top:16px;margin-bottom:18px
+}
+.rsubs>div{flex:1 1 130px;text-align:center}
+.rsubs span{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.rsubs b{font-size:24px;font-weight:800;letter-spacing:-.8px}
+@media (max-width:640px){
+  .rtop{flex-direction:column;gap:14px}
+  .rhero{flex:0 0 auto;flex-direction:row;align-items:baseline;gap:10px}
+  .rhero b{font-size:38px;margin:0 14px 0 0}
+}
+
+.big-stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+.big{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:16px 26px;min-width:120px}
+.big span{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.big b{font-size:30px;font-weight:900;letter-spacing:-1px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{padding:11px 22px;border-radius:11px;font-weight:700;font-size:15px}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 4px 14px rgba(74,108,247,.3)}
+.btn.plain{background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.btn.plain:hover{color:var(--brand);border-color:var(--brand)}
+.misslist{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.misslist b{font-family:var(--mono);background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:5px 11px;font-size:16px}
+
+
+/* ---------- 지문 추가 ---------- */
+.lesson.add{
+  border-style:dashed;border-width:2px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;color:var(--muted);min-height:132px
+}
+.lesson.add:hover{color:var(--brand);background:var(--panel2)}
+/* 홈 화면의 큰 시작 버튼 */
+.hero{
+  width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;padding:76px 24px;margin:10px 0 22px;border-radius:26px;
+  background:linear-gradient(135deg,#5b7bff,#4a6cf7 55%,#3f5ae0);color:#fff;
+  box-shadow:0 14px 40px rgba(74,108,247,.36);transition:.15s;text-align:center
+}
+.hero:hover{transform:translateY(-3px);box-shadow:0 22px 54px rgba(74,108,247,.46)}
+.hero:active{transform:translateY(0)}
+.hero .dice{font-size:60px;line-height:1}
+.hero b{font-size:44px;font-weight:900;letter-spacing:-1.5px;line-height:1.2}
+.hero .sub{font-size:15.5px;color:#dde4ff}
+.hero.busy{background:linear-gradient(135deg,#9aa8d6,#8290c4);box-shadow:none;cursor:default}
+@media (max-width:640px){
+  .hero{padding:52px 18px}
+  .hero b{font-size:32px}
+  .hero .dice{font-size:46px}
+}
+.lesson.add .plus{font-size:26px;line-height:1;margin-bottom:6px}
+.lesson .del{
+  position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:8px;
+  color:#7c8598;font-size:15px;line-height:1
+}
+.lesson .del:hover{background:var(--bad-soft);color:var(--bad)}
+.lesson{position:relative}
+.modal{
+  position:fixed;inset:0;background:rgba(4,6,12,.72);display:flex;
+  align-items:center;justify-content:center;padding:20px;z-index:50
+}
+.modal .box{
+  background:var(--panel);border-radius:16px;padding:22px;width:100%;max-width:560px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6)
+}
+.modal h3{font-size:18px;font-weight:800;margin-bottom:4px;letter-spacing:-.3px}
+.modal .desc{font-size:13.5px;color:var(--muted);margin-bottom:16px;line-height:1.55}
+.modal label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 5px}
+.modal input,.modal textarea{
+  width:100%;font-family:var(--ui);font-size:15px;padding:10px 12px;margin-bottom:14px;
+  border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);outline:none;resize:vertical
+}
+.modal input:focus,.modal textarea:focus{border-color:var(--brand);background:var(--field)}
+.modal textarea{min-height:150px;line-height:1.6}
+.modal .foot{display:flex;gap:8px;justify-content:flex-end}
+.srcrow{display:flex;gap:7px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.srcrow input[type=text]{flex:1 1 200px;margin:0;font-size:13.5px;padding:8px 11px}
+.btn.small{padding:8px 13px;font-size:13.5px;white-space:nowrap}
+label.btn.small{display:inline-block;cursor:pointer}
+.srcnote{font-size:12.5px;color:var(--muted);margin-bottom:8px;line-height:1.55;min-height:1px}
+.srcnote.bad{color:var(--bad)}
+.tidytoggle{
+  display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;
+  color:var(--muted);margin:0 0 10px;cursor:pointer
+}
+.tidytoggle input{width:auto;margin:0}
+.hide{display:none !important}
+
+/* ---------- 시작 옵션 ---------- */
+.opts{display:flex;justify-content:center;margin:-8px 0 24px}
+.optrow{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px
+}
+.optlabel{font-size:13px;font-weight:700;color:var(--muted)}
+.seg{display:flex;background:var(--panel2);border-radius:9px;padding:3px}
+.seg button{padding:6px 14px;border-radius:7px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--brand);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  padding:7px 14px;border-radius:9px;border:1px solid var(--line);
+  background:var(--panel2);font-size:13.5px;font-weight:700;color:var(--muted)
+}
+.chip:hover{border-color:var(--brand);color:var(--ink)}
+.chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.custom{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 11px 5px 9px;
+  border:1px solid var(--line);border-radius:9px;background:var(--panel2)
+}
+.custom.on{border-color:var(--brand);background:var(--brand-soft)}
+.custom input{
+  width:62px;background:transparent;border:0;outline:none;color:var(--ink);
+  font-family:var(--ui);font-size:13.5px;font-weight:700;text-align:right
+}
+.custom em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--muted)}
+.custom.on em,.custom.on input{color:var(--brand)}
+@media (max-width:640px){
+  #typeInput{font-size:21px} .stage{padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo"><span class="mark">⌨</span><span>songtype</span></div>
+    <div class="spacer"></div>
+    <div class="lang-switch" id="langSwitch">
+      <button data-lang="ko" class="on">한글</button>
+      <button data-lang="en">영문</button>
+    </div>
+    <button class="ghost-btn" id="btnHome">처음으로</button>
+  </header>
+
+  <!-- ===== 홈 ===== -->
+  <section id="scrHome">
+    <div id="heroBox"></div>
+    <div class="opts" id="optsBox"></div>
+    <div class="lesson-grid" id="lessonGrid"></div>
+    <div class="restore" id="restoreBox"></div>
+
+  </section>
+
+  <!-- ===== 연습 ===== -->
+  <section id="scrPlay" class="hide">
+    <div class="bar">
+      <h2 id="playTitle">연습</h2>
+      <div class="spacer"></div>
+      <div class="stats">
+        <div class="stat"><span>타수</span><b id="sCpm">0</b></div>
+        <div class="stat"><span>정확도</span><b id="sAcc">100%</b></div>
+        <div class="stat"><span id="sTimeLabel">시간</span><b id="sTime">0:00</b></div>
+        <div class="stat"><span>진행</span><b id="sPos">1/1</b></div>
+      </div>
+    </div>
+    <div class="progress"><i id="progBar" style="width:0%"></i></div>
+
+    <div class="panel stage" id="stageBox">
+      <div class="textblock" id="textBlock">
+        <div class="tline past" id="prevLine"></div>
+        <div class="tline target" id="targetLine"></div>
+        <div class="tline soon" id="nextLine"></div>
+        <div class="inputwrap" id="inputWrap">
+          <textarea id="typeInput" rows="1" autocomplete="off" autocorrect="off"
+                    autocapitalize="off" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="hintline" id="hintLine"></div>
+      <div class="veil hide" id="pauseVeil">
+        <div class="veilbox">
+          <div class="vicon">⏸</div>
+          <b>잠시 멈췄어요</b>
+          <span>아무 키나 누르면 이어서 합니다</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel kbwrap">
+      <div class="kb" id="keyboard"></div>
+      <div class="legend">
+        <span><i style="background:var(--f1)"></i>왼손 새끼</span>
+        <span><i style="background:var(--f2)"></i>왼손 약지</span>
+        <span><i style="background:var(--f3)"></i>왼손 중지</span>
+        <span><i style="background:var(--f4)"></i>왼손 검지</span>
+        <span><i style="background:var(--f5)"></i>오른손 검지</span>
+        <span><i style="background:var(--f6)"></i>오른손 중지</span>
+        <span><i style="background:var(--f7)"></i>오른손 약지</span>
+        <span><i style="background:var(--f8)"></i>오른손 새끼</span>
+        <span><i style="background:var(--f9)"></i>엄지</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 결과 ===== -->
+  <section id="scrResult" class="hide">
+    <div class="panel result">
+      <div class="rtop">
+        <div class="rhero">
+          <span>타수</span><b id="rCpm">0</b>
+          <span>정확도</span><b id="rAcc">0%</b>
+        </div>
+        <div class="rchart" id="rChart"></div>
+      </div>
+      <div class="rsubs">
+        <div><span>순수 타수</span><b id="rRaw">0</b></div>
+        <div><span>글자 (맞음/틀림)</span><b id="rChars">0 / 0</b></div>
+        <div><span>고르기</span><b id="rCons">0%</b></div>
+        <div><span>걸린 시간</span><b id="rTime">0:00</b></div>
+      </div>
+
+      <div id="rMissWrap" class="hide">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px">자주 틀린 글자</div>
+        <div class="misslist" id="rMiss"></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="btnRetry">다시 하기</button>
+        <button class="btn plain" id="btnNext">다음 글</button>
+        <button class="btn plain" id="btnToHome">목록으로</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== 오늘의 지문 추가 ===== -->
+<div class="modal hide" id="passModal">
+  <div class="box">
+    <h3>글 불러오기</h3>
+    <div class="desc">
+      붙여넣거나, 컴퓨터의 글 파일을 열거나, 웹 주소에서 가져올 수 있어요.
+      가져온 뒤 필요 없는 부분은 지우고 저장하면 긴 글 연습 지문이 됩니다.
+    </div>
+    <label for="passTitle">제목</label>
+    <input id="passTitle" type="text" placeholder="예) 9월 9일 경제 뉴스">
+    <label for="passText">본문</label>
+    <div class="srcrow">
+      <input type="text" id="wikiTopic" placeholder="위키백과에서 찾을 주제 — 예) 갯벌, 화산, 한글">
+      <button class="btn primary small" id="wikiGet">📖 불러오기</button>
+      <button class="btn plain small" id="wikiRandom">🎲 아무 주제나</button>
+    </div>
+    <div class="srcrow">
+      <label class="btn plain small" for="passFile">📄 파일 열기</label>
+      <input type="file" id="passFile" accept=".txt,.md,.htm,.html,.csv" hidden>
+      <input type="text" id="passUrl" placeholder="웹 주소(URL) 붙여넣기">
+      <button class="btn plain small" id="passFetch">🔗 가져오기</button>
+    </div>
+    <label class="tidytoggle"><input type="checkbox" id="tidyOn" checked>
+      <span id="tidyLabel">영어·한자·괄호가 섞인 문장은 빼고 깔끔한 한국어 문장만 남기기</span></label>
+    <div class="srcnote" id="srcNote"></div>
+    <textarea id="passText" placeholder="여기에 글을 붙여넣으세요."></textarea>
+    <div class="foot">
+      <button class="btn plain" id="passCancel">취소</button>
+      <button class="btn primary" id="passSave">추가하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 같은 폴더에 passages.js 가 있으면 '오늘의 글'로 자동으로 불러옵니다. 없으면 그냥 넘어갑니다. -->
+<script src="passages.js"></script>
+
+<script>
+"use strict";
+
+/* =========================================================
+   1. 한글 자모 유틸
+   ========================================================= */
+var CHO  = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+var JUNG = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+var JONG = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+
+/* 두 번 눌러야 하는 자모 -> 실제 키 순서 (쌍자음/쌍받침은 Shift 한 번이므로 분리하지 않음) */
+var SPLIT = {
+  "ㅘ":["ㅗ","ㅏ"], "ㅙ":["ㅗ","ㅐ"], "ㅚ":["ㅗ","ㅣ"],
+  "ㅝ":["ㅜ","ㅓ"], "ㅞ":["ㅜ","ㅔ"], "ㅟ":["ㅜ","ㅣ"], "ㅢ":["ㅡ","ㅣ"],
+  "ㄳ":["ㄱ","ㅅ"], "ㄵ":["ㄴ","ㅈ"], "ㄶ":["ㄴ","ㅎ"],
+  "ㄺ":["ㄹ","ㄱ"], "ㄻ":["ㄹ","ㅁ"], "ㄼ":["ㄹ","ㅂ"], "ㄽ":["ㄹ","ㅅ"],
+  "ㄾ":["ㄹ","ㅌ"], "ㄿ":["ㄹ","ㅍ"], "ㅀ":["ㄹ","ㅎ"], "ㅄ":["ㅂ","ㅅ"]
+};
+/* 타수 계산용: 2타로 세는 자모 (쌍자음 포함) */
+var TWO_STROKE = {"ㄲ":1,"ㄸ":1,"ㅃ":1,"ㅆ":1,"ㅉ":1,"ㅒ":1,"ㅖ":1};
+
+/* 두벌식 자판 매핑 */
+var JAMO_KEY = {
+  "ㅂ":["q",0],"ㅈ":["w",0],"ㄷ":["e",0],"ㄱ":["r",0],"ㅅ":["t",0],
+  "ㅛ":["y",0],"ㅕ":["u",0],"ㅑ":["i",0],"ㅐ":["o",0],"ㅔ":["p",0],
+  "ㅁ":["a",0],"ㄴ":["s",0],"ㅇ":["d",0],"ㄹ":["f",0],"ㅎ":["g",0],
+  "ㅗ":["h",0],"ㅓ":["j",0],"ㅏ":["k",0],"ㅣ":["l",0],
+  "ㅋ":["z",0],"ㅌ":["x",0],"ㅊ":["c",0],"ㅍ":["v",0],
+  "ㅠ":["b",0],"ㅜ":["n",0],"ㅡ":["m",0],
+  "ㅃ":["q",1],"ㅉ":["w",1],"ㄸ":["e",1],"ㄲ":["r",1],"ㅆ":["t",1],
+  "ㅒ":["o",1],"ㅖ":["p",1]
+};
+
+function isSyl(ch){ var c = ch.charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3; }
+function isJamo(ch){ var c = ch.charCodeAt(0); return c >= 0x3131 && c <= 0x3163; }
+
+/* 글자 -> 눌러야 하는 자모(키) 순서 */
+function jamoSeq(ch){
+  var out = [], i, base;
+  function push(j){
+    if (!j) return;
+    if (SPLIT[j]) { out.push(SPLIT[j][0]); out.push(SPLIT[j][1]); }
+    else out.push(j);
+  }
+  if (isSyl(ch)) {
+    base = ch.charCodeAt(0) - 0xAC00;
+    push(CHO[Math.floor(base / 588)]);
+    push(JUNG[Math.floor((base % 588) / 28)]);
+    push(JONG[base % 28]);
+    return out;
+  }
+  if (isJamo(ch)) { push(ch); return out; }
+  return [ch];
+}
+
+/* 타수 계산: 한글은 자모 수(쌍자음/이중모음은 2타), 나머지는 1타 */
+function strokeCount(ch){
+  if (!isSyl(ch) && !isJamo(ch)) return 1;
+  var seq = jamoSeq(ch), n = 0;
+  for (var i = 0; i < seq.length; i++) n += TWO_STROKE[seq[i]] ? 2 : 1;
+  return n;
+}
+function lineStrokes(s){
+  var n = 0;
+  for (var i = 0; i < s.length; i++) n += strokeCount(s[i]);
+  return n;
+}
+/* 종성 ㄲ·ㅆ 은 Shift 한 번으로도, 같은 자음 두 번으로도 칠 수 있다.
+   비교할 때는 양쪽 모두 두 번 친 것으로 펴서 견준다. */
+var LOOSE_JONG = { "ㄲ": ["ㄱ", "ㄱ"], "ㅆ": ["ㅅ", "ㅅ"] };
+function jamoSeqLoose(ch){
+  var seq = jamoSeq(ch), out = [], i;
+  for (i = 0; i < seq.length; i++) {
+    if (i > 0 && LOOSE_JONG[seq[i]]) out = out.concat(LOOSE_JONG[seq[i]]);
+    else out.push(seq[i]);
+  }
+  return out;
+}
+
+/* 한글은 다음 글자의 첫 자음이 잠깐 앞 글자의 받침으로 붙는다.
+   ("가구" 를 칠 때 '각', "물건" 을 칠 때 '묽' 을 거친다)
+   그래서 마지막 글자 하나만 보지 말고 뒤 글자까지 이어 붙여 견줘야
+   멀쩡히 치는 중인데 오타로 잡히지 않는다. */
+function composeState(t, v){
+  var i = v.length - 1;
+  if (i < 0 || i >= t.length) return null;
+  if (v[i] === t[i]) return null;
+  var typed = jamoSeqLoose(v[i]);
+  var goal = [], k;
+  for (k = i; k < t.length && goal.length < typed.length + 6; k++) {
+    goal = goal.concat(jamoSeqLoose(t[k]));
+  }
+  if (!isPrefixSeq(typed, goal)) return { ok: false };
+  return { ok: true, next: goal[typed.length] };
+}
+
+function isPrefixSeq(a, b){          /* a 가 b 의 앞부분인가 */
+  if (a.length > b.length) return false;
+  for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+/* =========================================================
+   2. 연습 자료
+   ========================================================= */
+function wrap(text, n){
+  var words = text.split(" "), lines = [], cur = "";
+  for (var i = 0; i < words.length; i++) {
+    if (cur.length && (cur + " " + words[i]).length > n) { lines.push(cur); cur = words[i]; }
+    else cur = cur ? cur + " " + words[i] : words[i];
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+var LESSONS = {
+ko: {
+  short: [
+    { title:"속담 한 줄", desc:"짧은 속담을 또박또박", lines:[
+      "가는 말이 고와야 오는 말이 곱다.",
+      "낮말은 새가 듣고 밤말은 쥐가 듣는다.",
+      "티끌 모아 태산이다.",
+      "백지장도 맞들면 낫다.",
+      "발 없는 말이 천 리 간다.",
+      "하늘이 무너져도 솟아날 구멍이 있다.",
+      "천 리 길도 한 걸음부터.",
+      "우물을 파도 한 우물을 파라."
+    ]},
+    { title:"명언 한 줄", desc:"마음에 새기는 문장", lines:[
+      "오늘 걷지 않으면 내일은 뛰어야 한다.",
+      "실패는 성공의 어머니이다.",
+      "시작이 반이다. 일단 시작해 보자.",
+      "꿈을 가진 사람은 멈추지 않는다.",
+      "노력은 배신하지 않는다.",
+      "작은 습관이 큰 변화를 만든다.",
+      "포기하지 않으면 반드시 길이 있다."
+    ]},
+    { title:"동시 한 편", desc:"리듬이 있는 짧은 글", lines:[
+      "봄바람이 살랑살랑 불어옵니다.",
+      "노란 개나리가 방긋 웃습니다.",
+      "새싹이 흙을 뚫고 고개를 내밉니다.",
+      "나비 한 마리 꽃잎에 앉습니다.",
+      "아이들 웃음소리 운동장에 가득합니다.",
+      "따뜻한 햇살이 온 마을을 감쌉니다."
+    ]}
+  ],
+  long: [
+    { title:"우리 마을 이야기", desc:"약 240자 · 문단 연습", lines: wrap(
+      "우리 마을에는 아주 오래된 느티나무가 한 그루 서 있습니다. " +
+      "여름이면 넓은 그늘을 만들어 주어서 어른들은 그 아래에서 부채질을 하고, " +
+      "아이들은 나무 주위를 뛰어다니며 술래잡기를 합니다. " +
+      "가을이 되면 노랗게 물든 잎이 바람에 우수수 떨어집니다. " +
+      "겨울에는 앙상한 가지만 남지만, 봄이 오면 어김없이 다시 연둣빛 새싹을 틔웁니다. " +
+      "느티나무는 오랜 세월 동안 우리 마을을 말없이 지켜 주었습니다.", 30) },
+    { title:"바다와 물의 여행", desc:"약 260자 · 설명하는 글", lines: wrap(
+      "바닷물은 햇빛을 받아 수증기가 되어 하늘로 올라갑니다. " +
+      "높이 올라간 수증기는 차가운 공기를 만나 작은 물방울로 변하고, " +
+      "이 물방울들이 모여 구름을 만듭니다. " +
+      "구름 속 물방울이 무거워지면 비가 되어 땅으로 내립니다. " +
+      "빗물은 시내를 이루고 강을 따라 흐르다가 다시 바다로 돌아갑니다. " +
+      "이렇게 물은 모습을 바꾸며 끝없이 순환합니다. " +
+      "우리가 마시는 물도 이 긴 여행의 한 부분입니다.", 30) },
+    { title:"약속에 대하여", desc:"약 280자 · 주장하는 글", lines: wrap(
+      "약속은 사람과 사람 사이를 이어 주는 가장 작은 다리입니다. " +
+      "작은 약속이라도 지켜지면 믿음이 쌓이고, 믿음이 쌓이면 관계는 단단해집니다. " +
+      "반대로 사소해 보이는 약속을 자꾸 어기면 그 다리는 조금씩 무너집니다. " +
+      "그래서 지킬 수 없는 약속은 처음부터 하지 않는 것이 좋습니다. " +
+      "이미 한 약속이라면 늦더라도 반드시 지키려고 노력해야 합니다. " +
+      "약속을 지키는 사람은 결국 자기 자신에게도 떳떳한 사람이 됩니다.", 30) }
+  ]
+},
+en: {
+  short: [
+    { title:"Pangrams", desc:"모든 알파벳이 들어간 문장", lines:[
+      "The quick brown fox jumps over the lazy dog.",
+      "Pack my box with five dozen liquor jugs.",
+      "How vexingly quick daft zebras jump!",
+      "Bright vixens jump; dozy fowl quack.",
+      "Sphinx of black quartz, judge my vow."
+    ]},
+    { title:"Simple Sentences", desc:"짧고 쉬운 문장", lines:[
+      "My name is Minji and I am eleven years old.",
+      "I go to school with my best friend every day.",
+      "We play soccer on the playground after lunch.",
+      "She reads a book in the library every Friday.",
+      "Our teacher gives us homework on Mondays.",
+      "I want to be a scientist when I grow up."
+    ]},
+    { title:"Quotes", desc:"짧은 명언", lines:[
+      "Practice makes perfect, so keep going.",
+      "A journey of a thousand miles begins with one step.",
+      "Nothing is impossible to a willing heart.",
+      "Little by little, one travels far.",
+      "Do what you can, with what you have."
+    ]}
+  ],
+  long: [
+    { title:"The Old Tree", desc:"about 300 characters", lines: wrap(
+      "There is an old tree standing at the center of our village. " +
+      "In summer it spreads a wide shadow, and the children play under it all afternoon. " +
+      "When autumn comes, its yellow leaves fall softly onto the road. " +
+      "In winter only the bare branches remain, but every spring the tree wakes up again " +
+      "and covers itself with fresh green leaves. " +
+      "The old tree has quietly watched over our village for a very long time.", 42) },
+    { title:"The Water Cycle", desc:"about 300 characters", lines: wrap(
+      "Water from the ocean rises into the sky as vapour when the sun heats it. " +
+      "High above the ground the vapour cools down and turns into tiny droplets. " +
+      "Millions of these droplets gather together and form the clouds we see. " +
+      "When the droplets become heavy enough, they fall back to the earth as rain. " +
+      "The rain flows into streams and rivers, and at last it returns to the sea.", 42) }
+  ]
+}
+};
+
+var CAT_NAME = { short:"짧은 글", long:"긴 글" };
+
+/* =========================================================
+   3. 가상 키보드
+   ========================================================= */
+var KB_ROWS = [
+  [ ["`","~",null,null,"f1"],["1","!",null,null,"f1"],["2","@",null,null,"f2"],
+    ["3","#",null,null,"f3"],["4","$",null,null,"f4"],["5","%",null,null,"f4"],
+    ["6","^",null,null,"f5"],["7","&",null,null,"f5"],["8","*",null,null,"f6"],
+    ["9","(",null,null,"f7"],["0",")",null,null,"f8"],["-","_",null,null,"f8"],
+    ["=","+",null,null,"f8"],["Back","","","","f8 wide"] ],
+  [ ["Tab","","","","f1 wide"],["q","Q","ㅂ","ㅃ","f1"],["w","W","ㅈ","ㅉ","f2"],
+    ["e","E","ㄷ","ㄸ","f3"],["r","R","ㄱ","ㄲ","f4"],["t","T","ㅅ","ㅆ","f4"],
+    ["y","Y","ㅛ","","f5"],["u","U","ㅕ","","f5"],["i","I","ㅑ","","f6"],
+    ["o","O","ㅐ","ㅒ","f7"],["p","P","ㅔ","ㅖ","f8"],["[","{",null,null,"f8"],
+    ["]","}",null,null,"f8"],["\\","|",null,null,"f8"] ],
+  [ ["Caps","","","","f1 wide"],["a","A","ㅁ","","f1"],["s","S","ㄴ","","f2"],
+    ["d","D","ㅇ","","f3"],["f","F","ㄹ","","f4 home"],["g","G","ㅎ","","f4"],
+    ["h","H","ㅗ","","f5"],["j","J","ㅓ","","f5 home"],["k","K","ㅏ","","f6"],
+    ["l","L","ㅣ","","f7"],[";",":",null,null,"f8"],["'","\"",null,null,"f8"],
+    ["Enter","","","","f8 wider"] ],
+  [ ["Shift","","","","f1 wider"],["z","Z","ㅋ","","f1"],["x","X","ㅌ","","f2"],
+    ["c","C","ㅊ","","f3"],["v","V","ㅍ","","f4"],["b","B","ㅠ","","f4"],
+    ["n","N","ㅜ","","f5"],["m","M","ㅡ","","f5"],[",","<",null,null,"f6"],
+    [".",">",null,null,"f7"],["/","?",null,null,"f8"],["RShift","","","","f8 wider"] ],
+  [ ["한/영","","","","f9 wide"],["Space","","","","f9 space"],["Alt","","","","f9 wide"] ]
+];
+
+var keyEls = {};   /* key id -> element */
+
+function buildKeyboard(){
+  var kb = document.getElementById("keyboard");
+  kb.innerHTML = "";
+  keyEls = {};
+  for (var r = 0; r < KB_ROWS.length; r++) {
+    var row = document.createElement("div");
+    row.className = "kbrow";
+    for (var i = 0; i < KB_ROWS[r].length; i++) {
+      var k = KB_ROWS[r][i];
+      var cls = k[4].split(" ");
+      var el = document.createElement("div");
+      el.className = "key " + cls[0] + (cls[1] === "wide" ? " wide" : cls[1] === "wider" ? " wider" : cls[1] === "space" ? " space" : "") + (cls[1] === "home" ? " homekey" : "");
+      var lower = k[0], upper = k[1], ko = k[2], koS = k[3];
+      var html = "";
+      if (lower.length > 1) {                       /* 기능 키 */
+        html = '<span class="en fn">' + lower.replace("RShift", "Shift").replace("Back", "←") + "</span>";
+      } else if (S.lang === "ko" && ko) {           /* 한글 자판 */
+        html = '<span class="en">' + (koS || "&nbsp;") + "</span>" +
+               '<span class="ko">' + ko + "</span>" +
+               '<span class="en">' + lower.toUpperCase() + "</span>";
+      } else if (/[a-z]/.test(lower)) {             /* 영문 글쇠 */
+        html = '<span class="ko">' + lower.toUpperCase() + "</span>";
+      } else {                                      /* 숫자·기호 */
+        html = '<span class="en">' + esc(upper) + "</span>" +
+               '<span class="ko">' + esc(lower) + "</span>";
+      }
+      el.innerHTML = html;
+      row.appendChild(el);
+      keyEls[keyId(lower)] = el;
+    }
+    kb.appendChild(row);
+  }
+}
+function keyId(k){ return k.length === 1 ? k.toLowerCase() : k; }
+
+function clearKeyHints(){
+  for (var k in keyEls) keyEls[k].classList.remove("next");
+}
+function highlightKeys(ids){
+  clearKeyHints();
+  for (var i = 0; i < ids.length; i++) {
+    var el = keyEls[keyId(ids[i])];
+    if (el) el.classList.add("next");
+  }
+}
+
+/* 화면에 없는 문자를 자판 키로 바꾸기 (영문/기호) */
+var SHIFT_CHAR = {"~":"`","!":"1","@":"2","#":"3","$":"4","%":"5","^":"6","&":"7",
+  "*":"8","(":"9",")":"0","_":"-","+":"=","{":"[","}":"]","|":"\\",":":";","\"":"'",
+  "<":",",">":".","?":"/"};
+
+function keysForJamo(j){
+  if (JAMO_KEY[j]) {
+    var m = JAMO_KEY[j];
+    return m[1] ? [m[0], "Shift"] : [m[0]];
+  }
+  if (j === " ") return ["Space"];
+  if (SHIFT_CHAR[j]) return [SHIFT_CHAR[j], "Shift"];
+  if (/[A-Z]/.test(j)) return [j.toLowerCase(), "Shift"];
+  return [j.toLowerCase()];
+}
+
+/* =========================================================
+   4. 상태
+   ========================================================= */
+var S = {
+  lang: "ko",
+  cat: "long",   /* 갈래 구분은 없앴다. 저장해 둔 글 목록을 위해 값만 유지한다. */
+  lessonIdx: 0,
+  lines: [],
+  lineIdx: 0,
+  startTime: 0,
+  totalStrokes: 0,
+  totalChars: 0,
+  correctChars: 0,
+  misses: {},
+  timerId: 0,
+  finished: false
+};
+
+var $ = function(id){ return document.getElementById(id); };
+var input = $("typeInput");
+
+/* ---------- 저장소 ---------- */
+
+/* ---------- 시작 옵션 (문장 수 / 시간) ---------- */
+var COUNT_CHOICES = [10, 20, 40, 0];             /* 0 은 글 전체 */
+var TIME_CHOICES  = [60, 180, 300, 600, 0];      /* 0 은 무제한 */
+var memOpts = null;
+function loadOpts(){
+  if (memOpts) return memOpts;
+  try { memOpts = JSON.parse(localStorage.getItem("typing-opts-v1") || "null"); }
+  catch (e) { memOpts = null; }
+  if (!memOpts || (memOpts.mode !== "count" && memOpts.mode !== "time")) {
+    memOpts = { mode: "count", count: 20, sec: 180 };
+  }
+  return memOpts;
+}
+function saveOpts(){
+  try { localStorage.setItem("typing-opts-v1", JSON.stringify(memOpts)); } catch (e) {}
+}
+function renderOpts(){
+  var o = loadOpts(), box = $("optsBox");
+  box.innerHTML = "";
+  var row = document.createElement("div");
+  row.className = "optrow";
+
+  var lab = document.createElement("span");
+  lab.className = "optlabel";
+  lab.textContent = "목표";
+  row.appendChild(lab);
+
+  var seg = document.createElement("div");
+  seg.className = "seg";
+  [["count", "문장 수"], ["time", "시간"]].forEach(function(m){
+    var b = document.createElement("button");
+    b.textContent = m[1];
+    if (o.mode === m[0]) b.className = "on";
+    b.onclick = function(){ loadOpts().mode = m[0]; saveOpts(); renderOpts(); };
+    seg.appendChild(b);
+  });
+  row.appendChild(seg);
+
+  var isCount = o.mode === "count";
+  var list = isCount ? COUNT_CHOICES : TIME_CHOICES;
+  var chips = document.createElement("div");
+  chips.className = "chips";
+  var chipEls = [];
+
+  list.forEach(function(v){
+    var b = document.createElement("button");
+    b.className = "chip";
+    b.setAttribute("data-v", v);
+    b.textContent = isCount ? (v ? v + "문장" : "글 전체")
+                            : (v ? (v / 60) + "분" : "무제한");
+    b.onclick = function(){
+      var oo = loadOpts();
+      if (isCount) oo.count = v; else oo.sec = v;
+      custom.value = "";
+      saveOpts(); mark();
+    };
+    chips.appendChild(b);
+    chipEls.push(b);
+  });
+
+  /* 직접 입력 칸 (문장 수는 문장 단위, 시간은 초 단위) */
+  var wrap = document.createElement("span");
+  wrap.className = "custom";
+  var custom = document.createElement("input");
+  custom.type = "number";
+  custom.min = isCount ? 1 : 5;
+  custom.placeholder = "직접";
+  var unit = document.createElement("em");
+  unit.textContent = isCount ? "문장" : "초";
+  wrap.appendChild(custom);
+  wrap.appendChild(unit);
+  chips.appendChild(wrap);
+
+  function cur(){ var oo = loadOpts(); return isCount ? oo.count : oo.sec; }
+  function mark(){
+    var c = cur(), preset = list.indexOf(c) > -1;
+    chipEls.forEach(function(b){
+      b.classList.toggle("on", preset && Number(b.getAttribute("data-v")) === c);
+    });
+    wrap.classList.toggle("on", !preset);
+    if (!preset && document.activeElement !== custom) custom.value = c;
+  }
+  custom.addEventListener("input", function(){
+    var n = parseInt(custom.value, 10);
+    if (!isFinite(n) || n < 1) return;
+    var oo = loadOpts();
+    if (isCount) oo.count = n; else oo.sec = n;
+    saveOpts(); mark();
+  });
+  custom.addEventListener("focus", function(){ custom.select(); });
+
+  mark();
+  row.appendChild(chips);
+  box.appendChild(row);
+}
+
+/* ---------- 직접 넣은 지문 ---------- */
+function loadPassages(){
+  try { return JSON.parse(localStorage.getItem("typing-passages-v1") || "[]"); }
+  catch (e) { return []; }
+}
+function savePassages(list){
+  try { localStorage.setItem("typing-passages-v1", JSON.stringify(list)); }
+  catch (e) { alert("이 브라우저에서는 저장이 되지 않아 이번에만 사용할 수 있어요."); }
+  memPassages = list;
+}
+var memPassages = null;   /* 저장이 막힌 환경(미리보기 등) 대비 */
+function passages(){ return memPassages || (memPassages = loadPassages()); }
+
+/* 목록에 보여 줄 글: 내가 넣어 둔 글과 passages.js 의 자동 지문뿐이다.
+   기본으로 들어 있던 글들은 인터넷이 안 될 때를 위한 예비용으로만 쓴다. */
+function lessonList(){
+  var base = [], i;
+  if (S.cat === "long") {
+    var w = S.lang === "ko" ? 30 : 42;
+    var auto = window.DAILY_PASSAGES || [];
+    for (i = 0; i < auto.length; i++) {
+      if (!auto[i] || !auto[i].text) continue;
+      base.push({ title: auto[i].title || "오늘의 글",
+                  desc: (auto[i].date || "") + " · 파일에서 불러옴",
+                  lines: wrap(String(auto[i].text).replace(/\s+/g, " ").trim(), w), auto: true });
+    }
+    var p = passages();
+    for (i = 0; i < p.length; i++) {
+      /* 영문으로 받아 둔 글이 한글 목록에 섞이지 않게 한다.
+         lang 이 없는 예전 글은 양쪽에 모두 보여 준다. */
+      if (p[i].lang && p[i].lang !== S.lang) continue;
+      var cl = toSentences(p[i].text, p[i].lang || S.lang);
+      base.push({ title: p[i].title, desc: p[i].date + " · 직접 넣은 글",
+                  lines: cl.length ? cl : wrap(p[i].text, w), custom: i });
+    }
+  }
+  return base;
+}
+
+/* ---------- 글 가져오기 도우미 ---------- */
+/* HTML/XML 에서 읽을 수 있는 글만 뽑아낸다 */
+function htmlToText(s){
+  s = s.replace(/<(script|style|nav|header|footer|aside)\b[\s\S]*?<\/\1>/gi, " ");
+  s = s.replace(/<!--[\s\S]*?-->/g, " ");
+  s = s.replace(/<br\s*\/?>/gi, " ");
+  s = s.replace(/<\/(p|div|li|h[1-6]|tr|section|article|item|title|description)>/gi, "\n");
+  s = s.replace(/<[^>]+>/g, " ");
+  var box = document.createElement("textarea");   /* &nbsp; 같은 기호 되돌리기 */
+  box.innerHTML = s;
+  s = box.value;
+  return s.replace(/[ \t ]+/g, " ").replace(/\s*\n\s*/g, "\n").replace(/\n{2,}/g, "\n").trim();
+}
+/* 한글 텍스트 파일은 UTF-8 또는 완성형(CP949) 두 가지가 흔하다 */
+function decodeText(buf){
+  var t = new TextDecoder("utf-8").decode(buf);
+  if (t.indexOf("�") > -1) {
+    try { t = new TextDecoder("euc-kr").decode(buf); } catch (e) {}
+  }
+  return t;
+}
+function srcNote(msg, bad){
+  var el = $("srcNote");
+  el.textContent = msg || "";
+  el.classList.toggle("bad", !!bad);
+}
+
+/* 자판으로 칠 수 없는 기호를 칠 수 있는 것으로 바꾼다 */
+function toTypable(t){
+  return t
+    .replace(/[“”«»]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/[–—−]/g, "-")
+    .replace(/…/g, "...")
+    .replace(/[·‧・]/g, ", ")
+    .replace(/[    ]/g, " ")
+    .replace(/〜/g, "~");
+}
+
+/* 괄호 안의 원어 표기, 각주 번호 따위를 걷어낸다.
+   strict 이면 다른 문자가 섞인 문장은 통째로 버린다. */
+function tidyText(text, strict, lang){
+  var t = String(text || "");
+  /* 빈 문자열로 지운다. " " 로 지우면 "화산(火山)은" 이 "화산 은" 이 되어 버린다. */
+  t = t.replace(/^\s*=+[^=]{0,80}=+\s*$/gm, " ");   /* 문서 안의 소제목 줄 */
+  t = t.replace(/\([^)]*\)/g, "");
+  t = t.replace(/\[[^\]]*\]/g, "");
+  t = t.replace(/[<〈《「『][^>〉》」』]*[>〉》」』]/g, "");
+  t = toTypable(t);
+  t = t.replace(/\s+([,.:;!?%])/g, "$1");
+  t = t.replace(/\s+/g, " ").trim();
+  if (!strict) return t;
+
+  var keep = t.split(/(?<=[.!?])\s+/).filter(function(s){
+    s = s.trim();
+    if (s.length < 6) return false;
+    if (lang === "en") {
+      if (/[^\x20-\x7E]/.test(s)) return false;              /* 자판 밖 문자가 남았으면 버림 */
+      var lat = (s.match(/[A-Za-z]/g) || []).length;
+      return lat / s.length >= 0.6;
+    }
+    if (/[A-Za-z一-鿿]/.test(s)) return false;       /* 영어·한자가 남았으면 버림 */
+    var han = (s.match(/[가-힣]/g) || []).length;
+    return han / s.length >= 0.5;                            /* 절반 이상이 한글이어야 함 */
+  });
+  return keep.join(" ").trim();
+}
+
+/* 위키백과에서 가져오기 (이 API 는 브라우저 직접 호출을 허용한다) */
+var WIKI_TOPICS = {
+  ko: [
+    "갯벌","고래","광합성","화산","지진","무지개","철새","단풍","소금","화석",
+    "별자리","태풍","빙하","사막","산호","꿀벌","개미","고사리","이끼","버섯",
+    "한글","김치","온돌","한복","탈춤","판소리","도자기","씨름","한지","장마",
+    "그림자","거울","다리","종이","지도","달력","우표","등대","연필","시계",
+    "소리","색","바람","구름","눈","비","강","숲","섬","호수"
+  ],
+  en: [
+    "Tide","Whale","Photosynthesis","Volcano","Earthquake","Rainbow","Bird migration",
+    "Autumn leaf color","Salt","Fossil","Constellation","Typhoon","Glacier","Desert",
+    "Coral reef","Honey bee","Ant","Fern","Moss","Mushroom","Lighthouse","Bridge",
+    "Paper","Map","Calendar","Postage stamp","Pencil","Clock","Sound","Colour",
+    "Wind","Cloud","Snow","Rain","River","Forest","Island","Lake","Rainforest",
+    "Butterfly","Honey","Bread","Tea","Garden","Library","Kite","Sailing","Compass",
+    "Windmill","Waterfall"
+  ]
+};
+function wikiHost(){ return S.lang === "en" ? "en.wikipedia.org" : "ko.wikipedia.org"; }
+function wikiTopicPool(){ return WIKI_TOPICS[S.lang] || WIKI_TOPICS.ko; }
+function randomTopic(){
+  var pool = wikiTopicPool();
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/* 위키백과에서 글 하나를 받아 {title, text} 로 돌려준다 */
+function wikiGetText(topic, lang, strict, introOnly){
+  var host = lang === "en" ? "en.wikipedia.org" : "ko.wikipedia.org";
+  var u = "https://" + host + "/w/api.php?action=query&format=json&origin=*" +
+          "&prop=extracts" + (introOnly ? "&exintro=1" : "") +
+          "&explaintext=1&redirects=1&titles=" + encodeURIComponent(topic);
+  return fetch(u)
+    .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(j){
+      var pages = j && j.query && j.query.pages, key, page = null;
+      for (key in pages) { page = pages[key]; break; }
+      if (!page || page.missing !== undefined || !page.extract) throw new Error("그런 문서가 없어요");
+      return { title: page.title, text: tidyText(page.extract, strict, lang) };
+    });
+}
+
+/* 아무 주제나 하나. 너무 짧거나 실패하면 다른 주제로 다시 시도한다. */
+function wikiGetRandom(lang, tries){
+  return wikiGetText(randomTopic(), lang, true).then(
+    function(r){
+      if (r.text.length >= 150) return r;
+      if (tries > 0) return wikiGetRandom(lang, tries - 1);
+      throw new Error("쓸 만한 글을 못 찾았어요");
+    },
+    function(e){
+      if (tries > 0) return wikiGetRandom(lang, tries - 1);
+      throw e;
+    }
+  );
+}
+
+/* 모달에서 쓰는 쪽 */
+function wikiFetch(topic, tries){
+  var lang = S.lang, wiki = lang === "en" ? "영어 위키백과" : "위키백과";
+  srcNote("‘" + topic + "’ 을 " + wiki + "에서 찾는 중…");
+  wikiGetText(topic, lang, $("tidyOn").checked, true)
+    .then(function(r){
+      if (r.text.length < 150) {
+        if (tries > 0) { wikiFetch(randomTopic(), tries - 1); return; }
+        throw new Error("글이 너무 짧아요");
+      }
+      $("passText").value = r.text.slice(0, 4000);
+      $("passTitle").value = r.title;
+      $("wikiTopic").value = r.title;
+      srcNote(wiki + " ‘" + r.title + "’ 에서 " + r.text.length + "자를 가져왔어요. 필요하면 고쳐서 저장하세요.");
+    })
+    .catch(function(e){
+      srcNote("불러오지 못했어요 (" + e.message + "). 주제를 바꿔 보거나 ‘아무 주제나’ 를 눌러 보세요.", true);
+    });
+}
+
+/* ---------- 문장 단위로 자르기 ---------- */
+/* 마침표 뒤에서만 자른다. "3.5" 처럼 뒤에 공백이 없는 곳은 자르지 않는다. */
+function splitSentences(t){
+  return t.split(/(?<=[.!?])\s+/).map(function(s){ return s.trim(); }).filter(Boolean);
+}
+/* 끝까지 온전한 문장만 남긴다. 중간에서 잘린 조각은 버린다. */
+function toSentences(text, lang){
+  var lo = lang === "en" ? 12 : 8;
+  var hi = lang === "en" ? 220 : 140;
+  return splitSentences(text).filter(function(s){
+    if (!/[.!?]$/.test(s)) return false;
+    return s.length >= lo && s.length <= hi;
+  });
+}
+
+/* 문서 하나에서만 문장을 뽑는다. 여러 문서를 섞지 않는다.
+   쓸 만한 문장이 없으면 다른 주제의 문서 하나로 통째로 바꾼다. */
+var MAX_SENTENCES = 300;  /* 한 문서에서 가져올 문장 수의 상한 */
+function wikiGetOneArticle(lang, tries, cap){
+  return wikiGetText(randomTopic(), lang, true, false).then(
+    function(r){
+      var lines = toSentences(r.text, lang);
+      if (lines.length >= 3) return { title: r.title, lines: lines.slice(0, cap || MAX_SENTENCES) };
+      if (tries > 0) return wikiGetOneArticle(lang, tries - 1, cap);
+      throw new Error("쓸 만한 문장이 없어요");
+    },
+    function(e){
+      if (tries > 0) return wikiGetOneArticle(lang, tries - 1, cap);
+      throw e;
+    }
+  );
+}
+
+/* 인터넷이 안 될 때 쓸 예비 글 (프로그램 안에 들어 있는 글) */
+function fallbackLesson(lang){
+  var pool = [], cats = LESSONS[lang] || {}, k;
+  for (k in cats) pool = pool.concat(cats[k]);
+  if (!pool.length) return null;
+  var L = pool[Math.floor(Math.random() * pool.length)];
+  var lines = toSentences(L.lines.join(" "), lang);
+  return { title: L.title, lines: lines.length ? lines : L.lines.slice() };
+}
+
+/* 버튼 한 번으로 새 글을 받아 곧바로 연습을 시작한다 */
+var quickBusy = false;
+function quickStart(){
+  if (quickBusy) return;
+  quickBusy = true;
+  var card = $("quickCard");
+  if (card) {
+    card.classList.add("busy");
+    card.innerHTML = '<span class="dice">⏳</span><b>' +
+      (S.lang === "en" ? "Loading…" : "불러오는 중…") + "</b>";
+  }
+  var lang = S.lang;
+  var o = loadOpts();
+  var job = wikiGetOneArticle(lang, 6, o.mode === "count" && o.count ? o.count : MAX_SENTENCES);
+
+  job.then(function(L){
+    quickBusy = false;
+    S.adhoc = true; S.lessonIdx = -1;
+    beginLesson(L);
+  }).catch(function(e){
+    quickBusy = false;
+    renderHome();
+    var fb = fallbackLesson(lang);
+    if (fb) {
+      alert("위키백과에서 글을 받지 못했어요 (" + e.message + ").\n" +
+            "인터넷 연결을 확인해 주세요.\n\n대신 프로그램에 들어 있는 글로 시작합니다.");
+      S.adhoc = true; S.lessonIdx = -1;
+      beginLesson(fb);
+    } else {
+      alert("글을 받지 못했어요 (" + e.message + "). 다시 눌러 주세요.");
+    }
+  });
+}
+
+
+/* =========================================================
+   5. 홈 화면
+   ========================================================= */
+function showScreen(name){
+  $("scrHome").classList.toggle("hide", name !== "home");
+  $("scrPlay").classList.toggle("hide", name !== "play");
+  $("scrResult").classList.toggle("hide", name !== "result");
+}
+
+function renderHome(){
+  var hero = $("heroBox"), grid = $("lessonGrid"), extra = $("restoreBox");
+  hero.innerHTML = "";
+  grid.innerHTML = "";
+  extra.innerHTML = "";
+
+  /* 화면 가운데의 큰 시작 버튼 하나. 누르면 바로 연습이 시작된다. */
+  renderOpts();
+
+  var q = document.createElement("button");
+  q.className = "hero";
+  q.id = "quickCard";
+  q.innerHTML = '<span class="dice">🎲</span><b>' + (S.lang === "en" ? "Start" : "시작") + "</b>";
+  q.onclick = quickStart;
+  hero.appendChild(q);
+
+  /* 내가 따로 넣어 둔 글이 있으면 그 아래에 보여 준다 */
+  var list = lessonList();
+  for (var i = 0; i < list.length; i++) {
+    (function(i){
+      var L = list[i];
+      var b = document.createElement("div");
+      b.className = "lesson";
+      b.innerHTML = '<div class="step">' + (L.auto ? "오늘의 글" : "내 글") + "</div>" +
+                    "<h3>" + esc(L.title) + "</h3><p>" + esc(L.desc) + "</p>" +
+                    '<div class="best">' + L.lines.length + "문장</div>";
+      b.onclick = function(){ startLesson(i); };
+      var del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "✕";
+      del.title = "이 글 지우기";
+      del.onclick = function(e){
+        e.stopPropagation();
+        if (!confirm("‘" + L.title + "’ 을 목록에서 지울까요?")) return;
+        if (L.custom !== undefined) { var p = passages(); p.splice(L.custom, 1); savePassages(p); }
+        renderHome();
+      };
+      b.appendChild(del);
+      grid.appendChild(b);
+    })(i);
+  }
+
+  var a = document.createElement("button");
+  a.className = "linkbtn";
+  a.textContent = "직접 글 넣기";
+  a.onclick = openPassModal;
+  extra.appendChild(a);
+}
+
+/* ---------- 지문 추가 모달 ---------- */
+function openPassModal(){
+  var d = new Date();
+  $("passTitle").value = (d.getMonth() + 1) + "월 " + d.getDate() + "일 지문";
+  $("passText").value = "";
+  $("passUrl").value = "";
+  $("passFile").value = "";
+  $("wikiTopic").value = "";
+  srcNote("");
+  /* 지금 고른 언어에 맞춰 안내 문구를 바꾼다 */
+  var en = S.lang === "en";
+  $("wikiTopic").placeholder = en
+    ? "영어 위키백과에서 찾을 주제 — 예) Whale, Volcano"
+    : "위키백과에서 찾을 주제 — 예) 갯벌, 화산, 한글";
+  $("tidyLabel").textContent = en
+    ? "영어가 아닌 글자나 특수문자가 섞인 문장은 빼고 깔끔한 영어 문장만 남기기"
+    : "영어·한자·괄호가 섞인 문장은 빼고 깔끔한 한국어 문장만 남기기";
+  $("passModal").classList.remove("hide");
+  $("passText").focus();
+}
+function closePassModal(){ $("passModal").classList.add("hide"); }
+
+
+/* =========================================================
+   6. 연습 진행
+   ========================================================= */
+function startLesson(idx){
+  var L = lessonList()[idx];
+  if (!L) return;
+  S.lessonIdx = idx;
+  S.adhoc = false;
+  beginLesson(L);
+}
+
+/* 목록에 없는 글(위키에서 바로 받아 온 글)도 이걸로 시작한다 */
+function beginLesson(L){
+  S.current = L;
+  S.lessonTitle = L.title;
+  S.firstTitle = L.title;
+  S.articleCount = 1;
+  S.extending = false;
+  S.lines = L.lines.slice();
+  S.lineIdx = 0;
+  S.startTime = 0;
+  S.totalStrokes = 0;
+  S.totalChars = 0;
+  S.correctChars = 0;
+  S.doneStrokes = 0;
+  S.typedStrokes = 0;                 /* 맞든 틀리든 실제로 친 타수 */
+  S.errCount = 0;                     /* 지금까지 틀린 글자 수 */
+  S.samples = [];                     /* 1초마다 남기는 기록 */
+  S.lastSec = 0; S.prevOk = 0; S.prevErr = 0;
+  S.misses = {};
+  S.finished = false;
+  S.paused = false;
+  S.pausedTotal = 0;
+  S.pausedAt = 0;
+  var op = loadOpts();
+  S.goalSec = op.mode === "time" ? op.sec : 0;
+  if (op.mode === "count" && op.count) S.lines = S.lines.slice(0, op.count);
+  $("sTimeLabel").textContent = S.goalSec ? "남은 시간" : "시간";
+  $("pauseVeil").classList.add("hide");
+  $("stageBox").classList.remove("paused");
+  $("playTitle").textContent = (S.lang === "ko" ? "한글" : "영문") + " — " + L.title;
+  showScreen("play");
+  buildKeyboard();
+  loadLine();
+  stopTimer();
+  S.timerId = setInterval(tick, 200);
+}
+
+function target(){ return S.lines[S.lineIdx] || ""; }
+
+function loadLine(){
+  input.value = "";
+  $("stageBox").classList.toggle("blurred", document.activeElement !== input);
+  $("prevLine").textContent = S.lineIdx > 0 ? S.lines[S.lineIdx - 1] : "";
+  $("nextLine").textContent = S.lineIdx + 1 < S.lines.length ? S.lines[S.lineIdx + 1] : "";
+  $("sPos").textContent = S.goalSec
+    ? (S.lineIdx + 1) + "번째"
+    : (S.lineIdx + 1) + "/" + S.lines.length;
+  if (!S.goalSec) $("progBar").style.width = (S.lineIdx / S.lines.length * 100) + "%";
+  draw();
+  fitLines();
+  input.focus();
+}
+
+/* 문장이 길면 정해진 자리에 들어갈 때까지 글자 크기를 한 단계씩 줄인다 */
+function fitLine(el, maxH, maxSize, minSize){
+  el.style.fontSize = maxSize + "px";
+  if (!el.textContent) return;
+  var size = maxSize;
+  while (size > minSize && el.scrollHeight > maxH) {
+    size -= 1;
+    el.style.fontSize = size + "px";
+  }
+}
+function fitLines(){
+  var wide = window.innerWidth > 640;
+  fitLine($("targetLine"), wide ? 210 : 180, wide ? 30 : 22, 13);
+  fitLine($("prevLine"),   wide ? 76 : 64,  wide ? 16 : 14, 10);
+  fitLine($("nextLine"),   wide ? 76 : 64,  wide ? 16 : 14, 10);
+}
+window.addEventListener("resize", function(){
+  if (!$("scrPlay").classList.contains("hide")) fitLines();
+});
+
+/* 현재 입력과 목표를 비교해 화면을 그린다 */
+function draw(){
+  var t = target(), v = input.value, out = "", i;
+  var badCount = 0;
+  /* monkeytype 방식: 언제나 목표 문장의 글자만 그린다.
+     틀린 자리는 그 글자를 빨갛게 하고 밑줄을 그을 뿐, 친 글자를 덧그리지 않는다.
+     그래서 글자가 겹치지도, 틀이 흔들리지도 않는다. */
+  var cState = composeState(t, v);
+  var composing = !!(cState && cState.ok);
+  var atEnd = v.length >= t.length;
+  for (i = 0; i < t.length; i++) {
+    var tc = t[i], vc = v[i], cls = "c", typed = null;
+    /* 커서는 글자에 붙여 그린다. 사이에 요소를 끼우면 거기서 줄이 갈라진다. */
+    if (i === v.length) cls += " cur";
+    else if (atEnd && i === t.length - 1) cls += " curend";
+    if (i < v.length) {
+      if (vc === tc) cls += " ok";
+      else if (i === v.length - 1 && composing) cls += " mid";
+      else { cls += " no"; badCount++; typed = vc; }
+    } else {
+      cls += " todo";                             /* 아직 안 친 부분은 흐리게 */
+    }
+    if (tc === " ") cls += " sp";
+    var attr = "";
+    if (typed !== null) {
+      /* 공백은 그냥 두면 안 보이니 밑줄 기호로 바꿔 보여 준다 */
+      attr = ' data-typed="' + esc(typed === " " ? "_" : typed).replace(/"/g, "&quot;") + '"';
+    }
+    out += '<span class="' + cls + '"' + attr + ">" + esc(tc) + "</span>";
+  }
+
+  $("targetLine").innerHTML = out;
+
+  updateHint(t, v, badCount);
+  updateKeyHint(t, v);
+}
+
+
+function esc(s){ return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+function updateHint(t, v, bad){
+  var el = $("hintLine");
+  /* 한글인데 영문이 입력된 경우 안내 */
+  if (S.lang === "ko" && v.length && /[a-zA-Z]/.test(v)) {
+    el.innerHTML = '<span class="warn-badge">한/영 키를 눌러 한글로 바꿔 주세요.</span>';
+    return;
+  }
+  if (S.lang === "en" && v.length && /[ㄱ-ㅎ가-힣ㅏ-ㅣ]/.test(v)) {
+    el.innerHTML = '<span class="warn-badge">한/영 키를 눌러 영문으로 바꿔 주세요.</span>';
+    return;
+  }
+  if (v === t) {
+    el.innerHTML = '<span class="done-badge">완성!</span> <span class="kbd">Enter</span> 또는 <span class="kbd">Space</span> 를 눌러 다음 줄로 가세요.';
+    return;
+  }
+  if (bad > 0) {
+    el.innerHTML = '<span class="kbd">Backspace</span> 로 지우고 다시 입력해 보세요.';
+    return;
+  }
+  el.innerHTML = "파란색 키를 눌러 이어서 입력하세요. 한 줄을 마치면 <span class=\"kbd\">Enter</span> 또는 <span class=\"kbd\">Space</span>.";
+}
+
+/* 다음에 눌러야 할 키 계산 */
+function updateKeyHint(t, v){
+  if (v.length > t.length) { highlightKeys(["Back"]); return; }
+  var idx = v.length, nextJamo = null;
+  if (v.length > 0 && v[v.length - 1] !== t[v.length - 1]) {
+    var st = composeState(t, v);
+    if (st && st.ok) nextJamo = st.next;                 /* 조합 중 */
+    else { highlightKeys(["Back"]); return; }            /* 진짜 오타 */
+  }
+  if (nextJamo === null) {
+    if (idx >= t.length) { highlightKeys(["Enter"]); return; }
+    nextJamo = jamoSeq(t[idx])[0];
+  }
+  highlightKeys(keysForJamo(nextJamo));
+}
+
+/* ---------- 줄 완료 ---------- */
+/* Enter 또는 (줄을 다 친 뒤의) Space 로 다음 줄로 넘어간다 */
+function advanceLine(){
+  var t = target(), v = input.value;
+  if (v.length > t.length) v = v.slice(0, t.length);   /* 넘겨준 공백 등은 잘라낸다 */
+  if (v.length < t.length) {
+    $("hintLine").innerHTML = '<span class="warn-badge">아직 줄이 끝나지 않았어요. 끝까지 입력해 주세요.</span>';
+    return false;
+  }
+  for (var i = 0; i < t.length; i++) if (v[i] === t[i]) S.doneStrokes += strokeCount(t[i]);
+  input.value = v;
+  commitLine();
+  return true;
+}
+
+function commitLine(){
+  var t = target(), v = input.value;
+  for (var i = 0; i < t.length; i++) {
+    S.totalChars++;
+    S.totalStrokes += strokeCount(t[i]);
+    S.typedStrokes += strokeCount(v[i] === undefined ? t[i] : v[i]);
+    if (v[i] === t[i]) S.correctChars++;
+    else {
+      S.errCount++;
+      if (t[i] !== " ") S.misses[t[i]] = (S.misses[t[i]] || 0) + 1;
+    }
+  }
+  S.lineIdx++;
+  if (S.lineIdx < S.lines.length) { loadLine(); return; }
+  /* 시간 목표가 남아 있으면 다음 글을 이어받아 계속한다 */
+  if (S.goalSec && S.adhoc && !S.finished && elapsedSec() < S.goalSec) { extendLines(); return; }
+  finish();
+}
+
+/* 글을 다 쳤는데 시간이 남았을 때, 다음 글을 받아 이어 붙인다.
+   받아 오는 동안은 시간을 세지 않는다. */
+function extendLines(){
+  if (S.extending) return;
+  S.extending = true;
+  var waitFrom = Date.now();
+  input.value = "";
+  $("hintLine").innerHTML = '<span class="warn-badge">다음 글을 받는 중이에요…</span>';
+  wikiGetOneArticle(S.lang, 5, MAX_SENTENCES)
+    .then(function(r){
+      S.extending = false;
+      S.pausedTotal += Date.now() - waitFrom;      /* 기다린 시간은 빼 준다 */
+      if (S.finished) return;
+      S.lines = S.lines.concat(r.lines);
+      S.articleCount = (S.articleCount || 1) + 1;
+      $("playTitle").textContent = (S.lang === "ko" ? "한글" : "영문") + " — " +
+        S.firstTitle + " 외 " + (S.articleCount - 1) + "편";
+      loadLine();
+    })
+    .catch(function(){
+      S.extending = false;
+      S.pausedTotal += Date.now() - waitFrom;
+      finish();
+    });
+}
+
+function tick(){
+  if (!S.startTime || S.finished || S.paused) return;
+  var sec = elapsedSec();
+  takeSamples(sec);
+  if (S.goalSec) {
+    var left = Math.max(0, S.goalSec - sec);
+    $("sTime").textContent = fmtTime(left);
+    $("progBar").style.width = Math.min(100, sec / S.goalSec * 100) + "%";
+    if (left <= 0) { finish(); return; }
+  } else {
+    $("sTime").textContent = fmtTime(sec);
+  }
+  $("sCpm").textContent = cpmNow(sec);
+  $("sAcc").textContent = accNow() + "%";
+}
+function stopTimer(){ if (S.timerId) { clearInterval(S.timerId); S.timerId = 0; } }
+
+/* 지금 이 순간까지의 정타 타수·전체 타수·오타 수 */
+function liveCounts(){
+  var t = target(), v = input.value, ok = 0, all = 0, err = 0, i;
+  for (i = 0; i < v.length && i < t.length; i++) {
+    all += strokeCount(v[i]);
+    if (v[i] === t[i]) ok += strokeCount(t[i]);
+    else err++;
+  }
+  return { ok: S.doneStrokes + ok, all: S.typedStrokes + all, err: S.errCount + err };
+}
+
+/* 1초가 지날 때마다 그 시점의 기록을 남긴다 (결과 그래프용) */
+function takeSamples(sec){
+  var whole = Math.floor(sec);
+  while (S.lastSec < whole && S.lastSec < 3600) {
+    S.lastSec++;
+    var c = liveCounts();
+    S.samples.push({
+      t: S.lastSec,
+      cpm: Math.round(c.ok / (S.lastSec / 60)),   /* 누적 평균 타수 */
+      inst: Math.max(0, (c.ok - S.prevOk) * 60),  /* 그 1초 동안의 타수 */
+      err: Math.max(0, c.err - S.prevErr)
+    });
+    S.prevOk = c.ok; S.prevErr = c.err;
+  }
+}
+
+/* 초당 타수가 얼마나 고른지 (편차가 작을수록 100 에 가깝다) */
+function consistencyOf(arr){
+  if (arr.length < 2) return 100;
+  var sum = 0, i;
+  for (i = 0; i < arr.length; i++) sum += arr[i];
+  var mean = sum / arr.length;
+  if (mean <= 0) return 0;
+  var v = 0;
+  for (i = 0; i < arr.length; i++) v += (arr[i] - mean) * (arr[i] - mean);
+  var cv = Math.sqrt(v / arr.length) / mean;
+  return Math.max(0, Math.min(100, Math.round((1 - cv) * 100)));
+}
+
+/* 잰 시간에서 멈춰 있던 동안은 빼 준다 */
+function elapsedSec(){
+  var now = S.paused ? S.pausedAt : Date.now();
+  return (now - S.startTime - S.pausedTotal) / 1000;
+}
+
+/* 다른 창이나 다른 탭으로 넘어가면 잠시 멈춘다 */
+function pausePractice(){
+  if (S.paused || S.finished || !S.startTime) return;
+  if ($("scrPlay").classList.contains("hide")) return;
+  S.paused = true;
+  S.pausedAt = Date.now();
+  $("pauseVeil").classList.remove("hide");
+  $("stageBox").classList.add("paused");
+}
+/* 아무 키나 누르면 이어서 한다 */
+function resumePractice(){
+  if (!S.paused) return;
+  S.paused = false;
+  S.pausedTotal += Date.now() - S.pausedAt;
+  S.pausedAt = 0;
+  $("pauseVeil").classList.add("hide");
+  $("stageBox").classList.remove("paused");
+  input.focus();
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) pausePractice();
+});
+window.addEventListener("blur", pausePractice);
+/* 멈춘 동안 처음 눌린 키는 글자로 들어가지 않게 가로챈다 */
+document.addEventListener("keydown", function(e){
+  if (!S.paused) return;
+  e.preventDefault();
+  e.stopPropagation();
+  resumePractice();
+}, true);
+
+/* 진행 중 타수: 완료한 줄 + 현재 줄에서 맞게 친 부분 */
+function cpmNow(sec){
+  if (sec < 0.5) return 0;
+  var t = target(), v = input.value, extra = 0;
+  for (var i = 0; i < v.length && i < t.length; i++) {
+    if (v[i] === t[i]) extra += strokeCount(t[i]);
+  }
+  return Math.round((S.doneStrokes + extra) / (sec / 60));
+}
+function accNow(){
+  var t = target(), v = input.value, ok = 0, n = 0;
+  for (var i = 0; i < v.length && i < t.length; i++) { n++; if (v[i] === t[i]) ok++; }
+  var tot = S.totalChars + n, good = S.correctChars + ok;
+  return tot ? Math.round(good / tot * 100) : 100;
+}
+function fmtTime(sec){
+  var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+/* =========================================================
+   7. 결과
+   ========================================================= */
+/* 결과 그래프를 SVG 로 직접 그린다 (바깥 라이브러리 없이) */
+function buildChart(samples){
+  if (!samples || samples.length < 2) {
+    return '<div class="nochart">연습이 짧아 그래프를 그리지 못했어요.</div>';
+  }
+  var W = 900, H = 250, L = 52, R = 40, T = 16, B = 30;
+  var n = samples.length, i;
+  var maxCpm = 10, maxErr = 1;
+  for (i = 0; i < n; i++) {
+    if (samples[i].cpm > maxCpm) maxCpm = samples[i].cpm;
+    if (samples[i].inst > maxCpm) maxCpm = samples[i].inst;
+    if (samples[i].err > maxErr) maxErr = samples[i].err;
+  }
+  maxCpm = Math.ceil(maxCpm / 100) * 100;
+  var X = function(k){ return L + (W - L - R) * (n === 1 ? 0 : k / (n - 1)); };
+  var Y = function(v){ return T + (H - T - B) * (1 - v / maxCpm); };
+  var YE = function(v){ return T + (H - T - B) * (1 - v / maxErr); };
+
+  var g = "", k;
+  /* 가로 눈금과 왼쪽 숫자 */
+  for (k = 0; k <= 4; k++) {
+    var val = maxCpm * k / 4, y = Y(val);
+    g += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" class="grid"/>';
+    g += '<text x="' + (L - 8) + '" y="' + (y + 4) + '" class="ax ar">' + Math.round(val) + "</text>";
+  }
+  /* 오른쪽 오타 눈금 */
+  for (k = 0; k <= maxErr && k <= 4; k++) {
+    g += '<text x="' + (W - R + 8) + '" y="' + (YE(k) + 4) + '" class="ax">' + k + "</text>";
+  }
+  /* 아래 초 단위 */
+  var step = Math.max(1, Math.ceil(n / 10));
+  for (k = 0; k < n; k += step) {
+    g += '<text x="' + X(k) + '" y="' + (H - 8) + '" class="ax am">' + samples[k].t + "</text>";
+  }
+
+  function path(key){
+    var d = "";
+    for (var j = 0; j < n; j++) d += (j ? "L" : "M") + X(j).toFixed(1) + " " + Y(samples[j][key]).toFixed(1);
+    return d;
+  }
+  g += '<path d="' + path("inst") + '" class="lineraw"/>';
+  g += '<path d="' + path("cpm") + '" class="linecpm"/>';
+  /* 오타가 난 순간 */
+  for (i = 0; i < n; i++) {
+    if (!samples[i].err) continue;
+    var x = X(i), y = YE(samples[i].err), r = 4;
+    g += '<path d="M' + (x - r) + " " + (y - r) + "L" + (x + r) + " " + (y + r) +
+         "M" + (x + r) + " " + (y - r) + "L" + (x - r) + " " + (y + r) + '" class="errx"/>';
+  }
+  return '<svg viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid meet">' + g + "</svg>" +
+    '<div class="rlegend">' +
+      '<span><i class="lc"></i>타수</span>' +
+      '<span><i class="lr"></i>순간 타수</span>' +
+      '<span><i class="le">✕</i>오타</span>' +
+      '<span class="dim">가로축 : 초 · 오른쪽 눈금 : 오타 수</span>' +
+    "</div>";
+}
+
+function finish(){
+  S.finished = true;
+  stopTimer();
+  var sec = Math.max(1, elapsedSec());
+  takeSamples(sec);
+  var cpm = Math.round(S.doneStrokes / (sec / 60));
+  var raw = Math.round(S.typedStrokes / (sec / 60));
+  var acc = S.totalChars ? Math.round(S.correctChars / S.totalChars * 100) : 100;
+  var time = fmtTime(sec);
+  var insts = S.samples.map(function(x){ return x.inst; });
+
+  $("rCpm").textContent = cpm;
+  $("rAcc").textContent = acc + "%";
+  $("rTime").textContent = time;
+  $("rRaw").textContent = raw;
+  $("rChars").textContent = S.correctChars + " / " + (S.totalChars - S.correctChars);
+  $("rCons").textContent = consistencyOf(insts) + "%";
+  $("rChart").innerHTML = buildChart(S.samples);
+
+  var top = Object.keys(S.misses).sort(function(a, b){ return S.misses[b] - S.misses[a]; }).slice(0, 6);
+  if (top.length) {
+    $("rMissWrap").classList.remove("hide");
+    $("rMiss").innerHTML = top.map(function(c){ return "<b>" + esc(c) + "</b>"; }).join("");
+  } else {
+    $("rMissWrap").classList.add("hide");
+  }
+
+  showScreen("result");
+}
+
+
+
+/* =========================================================
+   8. 이벤트
+   ========================================================= */
+input.addEventListener("focus", function(){ $("stageBox").classList.remove("blurred"); draw(); });
+input.addEventListener("blur",  function(){ $("stageBox").classList.add("blurred"); draw(); });
+/* 연습 화면 아무 곳이나 누르면 다시 입력할 수 있게 한다 */
+$("stageBox").addEventListener("mousedown", function(e){
+  if (e.target.closest("button")) return;
+  e.preventDefault();
+  if (S.paused) { resumePractice(); return; }
+  input.focus();
+});
+input.addEventListener("input", function(){
+  if (!S.startTime && input.value.length) S.startTime = Date.now();
+  /* 한글 입력기에서 keydown 을 가로채지 못한 경우까지 대비:
+     줄을 다 친 뒤 들어온 공백이면 다음 줄로 넘긴다 */
+  var t = target(), v = input.value;
+  if (v.length > t.length && /^ +$/.test(v.slice(t.length))) { advanceLine(); return; }
+  if (v.length > t.length) { input.value = v.slice(0, t.length); }  /* 넘겨 친 글자는 받지 않는다 */
+  draw();
+});
+input.addEventListener("keydown", function(e){
+  if (e.key === "Enter") { e.preventDefault(); advanceLine(); return; }
+  if (e.key === " " && input.value.length >= target().length) { e.preventDefault(); advanceLine(); }
+});
+document.addEventListener("keydown", function(e){
+  var id = e.key === " " ? "Space" : e.key === "Backspace" ? "Back" : e.key === "Enter" ? "Enter"
+         : e.key === "Shift" ? "Shift" : e.key.length === 1 ? e.key.toLowerCase() : null;
+  var el = id && keyEls[id];
+  if (el) { el.classList.add("press"); setTimeout(function(){ el.classList.remove("press"); }, 90); }
+});
+
+$("langSwitch").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  S.lang = b.dataset.lang;
+  var all = this.querySelectorAll("button");
+  for (var i = 0; i < all.length; i++) all[i].classList.toggle("on", all[i] === b);
+  goHome();
+});
+function goHome(){ stopTimer(); showScreen("home"); renderHome(); }
+$("btnHome").onclick = goHome;
+$("btnToHome").onclick = goHome;
+$("btnRetry").onclick = function(){
+  if (S.adhoc && S.current) { beginLesson(S.current); return; }
+  startLesson(S.lessonIdx);
+};
+$("btnNext").onclick = function(){
+  /* 위키에서 바로 받아 온 글이었다면 다음 글도 새로 받아 온다 */
+  if (S.adhoc) { quickStart(); return; }
+  var list = lessonList();
+  startLesson(S.lessonIdx + 1 < list.length ? S.lessonIdx + 1 : 0);
+};
+
+/* ---------- 글 불러오기: 위키백과 ---------- */
+$("wikiGet").onclick = function(){
+  var t = $("wikiTopic").value.trim();
+  if (!t) { srcNote("찾을 주제를 입력하거나 ‘아무 주제나’ 를 눌러 주세요.", true); return; }
+  wikiFetch(t, 0);
+};
+$("wikiRandom").onclick = function(){
+  wikiFetch(randomTopic(), 3);
+};
+$("wikiTopic").addEventListener("keydown", function(e){
+  if (e.key === "Enter") { e.preventDefault(); $("wikiGet").click(); }
+});
+
+/* ---------- 글 불러오기: 내 컴퓨터의 파일 ---------- */
+$("passFile").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  if (!f) return;
+  srcNote("‘" + f.name + "’ 을 읽는 중…");
+  var r = new FileReader();
+  r.onload = function(){
+    var text = decodeText(r.result);
+    if (/\.html?$/i.test(f.name)) text = htmlToText(text);
+    text = tidyText(text, $("tidyOn").checked, S.lang);
+    $("passText").value = text.slice(0, 6000);
+    if (!$("passTitle").value.trim()) $("passTitle").value = f.name.replace(/\.[^.]+$/, "");
+    srcNote("‘" + f.name + "’ 을 불러왔어요. 필요 없는 부분은 지우고 저장하세요.");
+  };
+  r.onerror = function(){ srcNote("파일을 읽지 못했어요.", true); };
+  r.readAsArrayBuffer(f);
+});
+
+/* ---------- 글 불러오기: 웹 주소 ---------- */
+$("passFetch").onclick = function(){
+  var url = $("passUrl").value.trim();
+  if (!url) { srcNote("가져올 주소를 입력해 주세요.", true); return; }
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  srcNote("가져오는 중…");
+  fetch(url)
+    .then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.arrayBuffer();
+    })
+    .then(function(buf){
+      var text = tidyText(htmlToText(decodeText(buf)), $("tidyOn").checked, S.lang);
+      if (text.length < 20) throw new Error("읽을 글이 없음");
+      $("passText").value = text.slice(0, 6000);
+      srcNote("불러왔어요. 메뉴·광고 같은 필요 없는 부분은 지우고 저장하세요.");
+    })
+    .catch(function(e){
+      srcNote("불러오지 못했어요 (" + e.message + "). 그 사이트가 외부에서 가져가는 것을 막고 있거나, " +
+              "이 파일을 웹 주소가 아니라 내 컴퓨터에서 바로 열어서 그럴 수 있어요. " +
+              "‘파일 열기’나 붙여넣기를 이용해 주세요.", true);
+    });
+};
+
+/* ---------- 지문 모달 동작 ---------- */
+$("passCancel").onclick = closePassModal;
+$("passModal").onclick = function(e){ if (e.target === this) closePassModal(); };
+$("passSave").onclick = function(){
+  var title = $("passTitle").value.trim();
+  var text = $("passText").value.replace(/\s+/g, " ").trim();
+  if (text.length < 20) { alert("연습할 글을 20자 이상 붙여넣어 주세요."); return; }
+  var d = new Date();
+  var p = passages();
+  p.unshift({
+    title: title || (d.getMonth() + 1) + "월 " + d.getDate() + "일 지문",
+    date: d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate(),
+    lang: S.lang,
+    text: text.slice(0, 4000)
+  });
+  savePassages(p);
+  closePassModal();
+  renderHome();
+};
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && !$("passModal").classList.contains("hide")) closePassModal();
+});
+
+/* 시작 */
+buildKeyboard();
+renderHome();
+showScreen("home");
+</script>
+</body>
+</html>
