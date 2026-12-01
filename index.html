@@ -583,6 +583,69 @@ function isPrefixSeq(a, b){          /* a 가 b 의 앞부분인가 */
   return true;
 }
 
+/* ---------- 프로그램이 직접 하는 한글 조합 ----------
+   컴퓨터의 한글 입력기는 지금 치고 있는 마지막 글자만 '조합 중'으로 두고,
+   그 글자를 다 지우면 앞 글자는 이미 굳어 버린다. 그래서 틀린 글자를 지운 뒤
+   받침을 치면 앞 글자에 붙지 않고 'ㄱ' 처럼 따로 떨어진다.
+   한글 연습 때는 입력기 대신 이 조합기로 글자를 만들어,
+   처음 칠 때와 지우고 다시 칠 때가 똑같이 조합되게 한다. */
+var COMB = {};                                   /* "ㅗㅏ" -> "ㅘ", "ㄱㅅ" -> "ㄳ" */
+for (var sk in SPLIT) COMB[SPLIT[sk][0] + SPLIT[sk][1]] = sk;
+
+function isVowel(j){ return JUNG.indexOf(j) >= 0; }
+function makeSyl(cho, jung, jong){
+  return String.fromCharCode(0xAC00 +
+    (CHO.indexOf(cho) * 21 + JUNG.indexOf(jung)) * 28 + JONG.indexOf(jong || ""));
+}
+function splitSyl(ch){
+  var b = ch.charCodeAt(0) - 0xAC00;
+  return { cho: CHO[Math.floor(b / 588)], jung: JUNG[Math.floor((b % 588) / 28)], jong: JONG[b % 28] };
+}
+
+/* 글 v 의 끝에 자모 j 를 쳤을 때의 결과 */
+function hangulType(v, j){
+  var L = v.slice(-1), head = v.slice(0, -1);
+  var d = L && isSyl(L) ? splitSyl(L) : null;
+  if (isVowel(j)) {
+    if (d && d.jong) {                           /* 받침이 다음 글자 첫소리로 넘어간다 */
+      var sp = SPLIT[d.jong];
+      if (sp) return head + makeSyl(d.cho, d.jung, sp[0]) + makeSyl(sp[1], j, "");
+      return head + makeSyl(d.cho, d.jung, "") + makeSyl(d.jong, j, "");
+    }
+    if (d && COMB[d.jung + j]) return head + makeSyl(d.cho, COMB[d.jung + j], "");
+    if (L && CHO.indexOf(L) >= 0) return head + makeSyl(L, j, "");
+    if (L && isVowel(L) && COMB[L + j]) return head + COMB[L + j];
+    return v + j;
+  }
+  if (d && !d.jong && JONG.indexOf(j) > 0) return head + makeSyl(d.cho, d.jung, j);
+  if (d && d.jong && COMB[d.jong + j] && JONG.indexOf(COMB[d.jong + j]) > 0)
+    return head + makeSyl(d.cho, d.jung, COMB[d.jong + j]);
+  return v + j;
+}
+
+/* 조합 중인 글자에서 자모 하나만 지운다 (입력기의 Backspace 와 같다) */
+function hangulBack(v){
+  var L = v.slice(-1), head = v.slice(0, -1);
+  if (!L) return v;
+  if (isSyl(L)) {
+    var d = splitSyl(L), sp;
+    if (d.jong) { sp = SPLIT[d.jong]; return head + makeSyl(d.cho, d.jung, sp ? sp[0] : ""); }
+    sp = SPLIT[d.jung];
+    return head + (sp ? makeSyl(d.cho, sp[0], "") : d.cho);
+  }
+  if (SPLIT[L]) return head + SPLIT[L][0];
+  return head;
+}
+
+/* 키 위치(e.code) -> 두벌식 자모 [보통, Shift] */
+var CODE_JAMO = {};
+for (var jk in JAMO_KEY) {
+  var code = "Key" + JAMO_KEY[jk][0].toUpperCase();
+  CODE_JAMO[code] = CODE_JAMO[code] || [null, null];
+  CODE_JAMO[code][JAMO_KEY[jk][1]] = jk;
+}
+for (var ck in CODE_JAMO) if (!CODE_JAMO[ck][1]) CODE_JAMO[ck][1] = CODE_JAMO[ck][0];
+
 /* =========================================================
    2. 연습 자료
    ========================================================= */
@@ -1299,8 +1362,17 @@ function beginLesson(L){
 
 function target(){ return S.lines[S.lineIdx] || ""; }
 
+/* 한글 연습이고 실제 자판이 있을 때 이 프로그램의 조합기를 쓴다.
+   입력칸을 읽기 전용으로 두면 컴퓨터 입력기가 끼어들지 않는다.
+   (자판이 없는 태블릿은 화면 자판이 떠야 하므로 입력기를 그대로 쓴다) */
+function useOwnHangul(){
+  return S.lang === "ko" && !!(window.matchMedia && matchMedia("(any-pointer: fine)").matches);
+}
+
 function loadLine(){
   input.value = "";
+  S.live = false;
+  input.readOnly = useOwnHangul();
   $("stageBox").classList.toggle("blurred", document.activeElement !== input);
   $("prevLine").textContent = S.lineIdx > 0 ? S.lines[S.lineIdx - 1] : "";
   $("nextLine").textContent = S.lineIdx + 1 < S.lines.length ? S.lines[S.lineIdx + 1] : "";
@@ -1690,7 +1762,8 @@ $("stageBox").addEventListener("mousedown", function(e){
   if (S.paused) { resumePractice(); return; }
   input.focus();
 });
-input.addEventListener("input", function(){
+input.addEventListener("input", afterTyped);
+function afterTyped(){
   if (!S.startTime && input.value.length) S.startTime = Date.now();
   /* 한글 입력기에서 keydown 을 가로채지 못한 경우까지 대비:
      줄을 다 친 뒤 들어온 공백이면 다음 줄로 넘긴다 */
@@ -1698,11 +1771,45 @@ input.addEventListener("input", function(){
   if (v.length > t.length && /^ +$/.test(v.slice(t.length))) { advanceLine(); return; }
   if (v.length > t.length) { input.value = v.slice(0, t.length); }  /* 넘겨 친 글자는 받지 않는다 */
   draw();
-});
+}
 input.addEventListener("keydown", function(e){
   if (e.key === "Enter") { e.preventDefault(); advanceLine(); return; }
-  if (e.key === " " && input.value.length >= target().length) { e.preventDefault(); advanceLine(); }
+  if (e.key === " " && input.value.length >= target().length) { e.preventDefault(); advanceLine(); return; }
+  if (input.readOnly) ownHangulKey(e);
 });
+
+/* 조합기 모드의 키 처리.
+   S.live: 마지막 글자가 '조합 중'인가. 조합 중인 글자는 Backspace 로 자모 하나씩,
+   이미 다 친 글자는 한 글자씩 지운다 (입력기와 같은 느낌).
+   다만 새로 치는 자모는 언제나 앞 글자와 조합한다 -> 지우고 다시 쳐도 처음과 똑같이 붙는다. */
+function ownHangulKey(e){
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  var v = input.value, j = CODE_JAMO[e.code];
+  if (e.key === "Backspace") {
+    e.preventDefault();
+    if (!v) return;
+    var L = v.slice(-1);
+    if (S.live && (isSyl(L) || isJamo(L))) {
+      v = hangulBack(v);
+      if (v.length < input.value.length) S.live = false;   /* 조합 중이던 글자를 다 지움 */
+    } else {
+      v = v.slice(0, -1);
+      S.live = false;
+    }
+  } else if (j) {
+    e.preventDefault();
+    v = hangulType(v, j[e.shiftKey ? 1 : 0]);
+    S.live = true;
+  } else if (e.key.length === 1) {               /* 숫자·기호·띄어쓰기 */
+    e.preventDefault();
+    v += e.key;
+    S.live = false;
+  } else {
+    return;
+  }
+  input.value = v;
+  afterTyped();
+}
 document.addEventListener("keydown", function(e){
   var id = e.key === " " ? "Space" : e.key === "Backspace" ? "Back" : e.key === "Enter" ? "Enter"
          : e.key === "Shift" ? "Shift" : e.key.length === 1 ? e.key.toLowerCase() : null;
